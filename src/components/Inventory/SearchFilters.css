@@ -1,0 +1,48 @@
+.search-filters{
+display:flex;
+gap:15px;
+margin:30px 0;
+flex-wrap:wrap;
+}
+
+.search-filters input,
+.search-filters select{
+padding:14px;
+border-radius:10px;
+border:1px solid #ddd;
+font-size:16px;
+flex:1;
+min-width:220px;
+background:white;
+}
+
+.search-filters input:focus,
+.search-filters select:focus{
+outline:none;
+border-color:#0b7a43;
+}
+
+.clear-btn{
+padding:14px 20px;
+background:#dc3545;
+color:white;
+border:none;
+border-radius:10px;
+cursor:pointer;
+}
+
+.filter-input{
+  flex:1;
+  padding:12px 15px;
+  border-radius:10px;
+  border:1px solid #ddd;
+  font-size:15px;
+}
+
+.filter-select{
+  padding:12px 15px;
+  border-radius:10px;
+  border:1px solid #ddd;
+  font-size:15px;
+  cursor:pointer;
+}

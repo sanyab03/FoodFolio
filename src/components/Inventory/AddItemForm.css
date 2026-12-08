@@ -1,0 +1,49 @@
+.add-form{
+background:white;
+padding:30px;
+border-radius:18px;
+box-shadow:0 10px 30px rgba(0,0,0,.08);
+margin:30px 0;
+}
+
+.add-form h2{
+margin-bottom:20px;
+}
+
+.add-form form{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+gap:15px;
+}
+
+.add-form input,
+.add-form select{
+padding:14px;
+border-radius:10px;
+border:1px solid #ddd;
+font-size:15px;
+}
+
+.add-form button{
+  background:#0c7c42;
+  color:white;
+  border:none;
+  padding:14px 25px;
+  border-radius:10px;
+  font-weight:600;
+  transition:.3s;
+}
+
+.add-form button:hover{
+  background:#095e32;
+}
+.category-select{
+  flex:1;
+  padding:13px 15px;
+  border:1px solid #ddd;
+  border-radius:10px;
+  background:#fff;
+  font-size:15px;
+  outline:none;
+  cursor:pointer;
+}
