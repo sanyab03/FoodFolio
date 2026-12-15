@@ -1,6 +1,6 @@
 import "./App.css";
 import React from "react";
-import { Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes } from "react-router-dom";
 
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
@@ -16,9 +16,8 @@ import Login from "./pages/Login";
 
 import { AuthProvider } from "./AuthContext";
 
-// NEW PAGES (Create these files later)
 import Shopping from "./pages/Shopping/Shopping";
-import Nutrition from "./pages/Nutrition/Nutrition";
+import Impact from "./pages/Impact/Impact";
 import MealPlanner from "./pages/MealPlanner/MealPlanner";
 
 function App() {
@@ -30,7 +29,8 @@ function App() {
         <Route path="/" element={<Home />} />
         <Route path="/inventory" element={<InventoryWithRecipes />} />
         <Route path="/shopping" element={<Shopping />} />
-        <Route path="/nutrition" element={<Nutrition />} />
+        <Route path="/impact" element={<Impact />} />
+        <Route path="/nutrition" element={<Navigate to="/impact" replace />} />
         <Route path="/meal-planner" element={<MealPlanner />} />
         <Route path="/donation" element={<Donation />} />
         <Route path="/aboutus" element={<AboutUs />} />

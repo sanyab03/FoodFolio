@@ -23,7 +23,7 @@ export default function Navbar() {
           </li>
 
           <li>
-            <Link to="/inventory">Inventory</Link>
+            <Link to="/inventory">Kitchen</Link>
           </li>
 
           <li>
@@ -31,7 +31,7 @@ export default function Navbar() {
           </li>
 
           <li>
-            <Link to="/nutrition">Nutrition</Link>
+            <Link to="/impact">Impact</Link>
           </li>
 
           <li>
@@ -49,8 +49,8 @@ export default function Navbar() {
         </ul>
       </nav>
 
-      <Link to="/signup" className="navbar-btn">
-        Get Started
+      <Link to="/inventory" className="navbar-btn">
+        Open app
       </Link>
 
     </header>

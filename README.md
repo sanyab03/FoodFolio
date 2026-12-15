@@ -1,62 +1,63 @@
-# Food Folio
+# FoodFolio — stop wasting food you already paid for
 
-**Food Folio** is a modern and responsive web application designed to help users discover, search, and organize their favorite recipes. With a clean, intuitive interface, it enables seamless browsing and management of recipes. Built using **React.js** for the frontend and **CSS** for styling, this project showcases a solid understanding of frontend development practices, user experience (UX) design, and the integration of future functionalities like **Role-Based Access Control (RBAC)**.
+**Live demo:** https://foodfolioo.vercel.app · **Stack:** React 18, React Router, Leaflet, TheMealDB API · **Data:** local-first (browser storage), no backend required
 
-## Alignment with RBAC UI 
+> Households throw away a large share of the food they buy. FoodFolio turns "I forgot about that spinach" into a short loop: *see what's expiring → cook it, donate it, or stop re-buying it → see the money and food you saved.*
 
-The **Food Folio** project was developed with an eye toward **Role-Based Access Control (RBAC)**, a concept crucial for managing access to different parts of a web application based on user roles. The RBAC system defines roles (e.g., **admin**, **user**, **guest**) and assigns specific permissions to each role, controlling access to various features or functionalities in the app. Although **RBAC** has not yet been fully implemented in **Food Folio**, the app’s architecture is designed with this in mind, allowing easy integration of RBAC in the future.
+## The problem
 
-### Key Features of **Food Folio**:
+| | |
+|---|---|
+| **User** | Urban households (and small food businesses later) who buy fresh food in bulk and lose some of it unused. |
+| **Pain** | Items expire unnoticed; people don't know what to cook with what they have; surplus that's still good has no easy outlet; nobody sees what waste costs them. |
+| **Job to be done** | "Help me use what I've bought before it goes bad, and tell me if I'm getting better." |
 
-- **Searchable Dashboard**: The app allows users to search for recipes quickly, improving navigation.
-- **Dynamic Filtering**: Users can filter recipes based on categories (e.g., vegetarian, dessert, etc.) to help them easily find what they’re looking for.
-- **Responsive Design**: The app adapts seamlessly to any device, ensuring that users can access it from desktops, tablets, or mobiles without any issues.
-- **Clean UI**: The user interface is simple, ensuring that users can focus on the content without distractions.
+## What the product does
 
-### How **Food Folio** Supports RBAC Integration:
+| Step | Feature | Why it exists |
+|---|---|---|
+| Capture | **Kitchen** – add items in seconds; category and expiry auto-fill from typical shelf life | Capture friction is the #1 risk for any inventory app, so adding an item has to be nearly free |
+| Alert | Expiry colouring, "use soon" and "expired" banners, value-at-risk | Turns a passive list into a prompt to act |
+| Act | **Used / Wasted** with partial quantities, **Recipes**, **Donate** | Every item ends in an outcome, which is what makes the product measurable |
+| Cook | **Meal planner** – recipes ranked by how much of them you already own; one tap adds only missing ingredients to the list | Closes the "what do I cook?" gap and prevents duplicate buying |
+| Buy | **Shopping list** – warns when you already own an item; checking out moves purchases into the Kitchen | Closes the loop from planning back to stock |
+| Give | **Donate** – eligibility rules per partner (categories, minimum shelf life), pickup window, reserved items, status tracking | Models a real two-sided workflow instead of a "thank you" popup |
+| Measure | **Impact** – ₹ saved vs wasted, waste rate, kg rescued, 6-week trend, biggest waste category, CSV export | The north-star metric and its drivers |
 
-1. **Modular Architecture for Role-Based Access**:  
-   - The **Food Folio** app is designed in a modular, component-based structure, which allows easy extensions, such as integrating RBAC. For example, separate components can be created for **admin controls**, **user dashboards**, and **public recipe browsing**, each with different levels of access and functionality.
-   - The existing app already differentiates between the core user interface (accessible by all users) and areas that could eventually be restricted to certain roles, like **recipe management** or **user management**.
+## Product metrics (what I'd instrument)
 
-2. **State Management for User Roles and Permissions**:  
-   - The app’s state management (using React Context API or a future integration with **Redux**) can easily handle the assignment and modification of user roles (admin, user, guest).
-   - Based on these roles, different permissions can be granted. For instance, an **admin** could have full access to CRUD operations on recipes, while a **regular user** could have read-only access or be restricted from adding/editing recipes.
+- **North star:** *Food value rescued per active household per week* (₹ used + donated).
+- **Outcome:** Waste rate = wasted ₹ ÷ (wasted + used + donated ₹); target a falling 4-week trend.
+- **Activation:** user logs ≥ 5 items and resolves ≥ 1 outcome in the first 7 days.
+- **Engagement:** share of expiring items that get an outcome before they expire.
+- **Funnel:** recipe viewed → added to plan → missing items added to list → bought → items resolved as *Used*.
+- **Donation:** requests created → picked up (completion rate), time to pickup.
 
-3. **Protected Routes Based on Roles**:  
-   - Using **React Router**, **protected routes** can be implemented to restrict access to certain pages depending on the user’s role. For example, an **admin** would have access to a special dashboard for managing recipes, while a **guest** or **normal user** would only have read-access to the recipe listings.
-   - Components like a **recipe creation form** or **admin panel** can be made accessible only to specific roles (e.g., **admins**), while other pages remain open to all users.
+The Impact page already computes the first two from the event log; `Export CSV` lets you analyse the rest.
 
-4. **Future RBAC Implementation**:  
-   - In the future, **Food Folio** can integrate authentication and user management features, where users can register and log in to the app. Based on the role assigned during registration (or by the admin), their access to various parts of the site can be restricted accordingly.
-   - **Permissions Handling**: The app will handle permissions at the component level—admin users will be able to add, edit, or delete recipes, while regular users will only be able to view and filter recipes.
-   - **Activity Logs & Audit Trails**: Future implementations could track user activities, logging actions performed by different roles for auditing purposes (e.g., tracking recipe modifications made by admins).
+## Key product decisions (and trade-offs)
 
-## How RBAC Enhances User Experience in **Food Folio**:
+1. **Local-first, no login.** The original app depended on a backend that wasn't deployed. Removing sign-up makes the first-use experience instant and the demo reliable; the cost is no sync across devices. Accounts + sync is the first roadmap item once there is a real backend.
+2. **Event log instead of just counters.** Every Used/Wasted/Donated action is stored as an event. That one decision enables the dashboard, CSV export, trends and future insights without migrating data.
+3. **Honest estimates.** Prices fall back to category averages and are labelled "est."; weights are estimated from units. The UI says so instead of presenting invented precision.
+4. **Donations are modelled, not faked.** Partners are sample listings and "picked up" is simulated; the page says so. The workflow (eligibility, reservation, cancel/complete) is real and ready to connect to actual partners.
+5. **Removed the money/password "donation" form.** Food donation shouldn't ask for a password, and a cash field confused the product's purpose.
 
-- **Customization and Security**: By adding RBAC, the app will provide a tailored experience based on user roles. Only users with the appropriate permissions (admin, editor, etc.) will be able to modify content or access restricted areas, improving both **security** and **user experience**.
-- **Simplified Administration**: The integration of RBAC will allow administrators to manage which users can access specific features of the app, ensuring a more organized and secure environment.
-- **Scalability**: As the app grows, adding new roles and permissions becomes easy with RBAC, allowing for better management of user access and content control.
+## Run it
 
-## Tech Stack
+```bash
+npm install
+npm start        # http://localhost:3000
+npm run build
+```
 
-- **Frontend**: React.js for building the user interface and handling state management.
-- **Styling**: Custom CSS for designing the app with a responsive, mobile-first approach.
-- **Routing**: React Router for managing page navigation and routing, which will also facilitate role-based access controls.
-- **Hosting**: Vercel for seamless deployment and hosting of the application.
+Use **Load sample kitchen** on the Kitchen page to see the product with data.
 
+## Roadmap
 
-### How this aligns with the assignment:
-
-1. **RBAC Concept**: The **Food Folio** project is built with the future implementation of Role-Based Access Control (RBAC) in mind. The modular design, routing, and state management have been structured so that it will be easy to implement RBAC in the future, which is a direct alignment with the **RBAC UI Assignment**.
-  
-2. **Flexibility & Creativity**: The current implementation of **Food Folio** offers a foundation where you can creatively design and extend the user interface and roles. For example, an admin can be given full access to recipe management, while regular users only have read-only access.
-
-3. **Technical Skill & Best Practices**: The project follows good frontend development practices, including modular design, responsive layout, and clean, maintainable code—essential skills when implementing complex features like RBAC.
-
-4. **User Experience (UX)**: The app has a clean, user-friendly interface that focuses on simplicity and usability, which is crucial for any role-based interface where different users need clear and appropriate access to features.
-
-This will help explain how the current **Food Folio** project aligns with the **RBAC** assignment and how it can be extended in the future to fully implement **Role-Based Access Control (RBAC)**.
-
-
-
+- [ ] Accounts and cloud sync (Supabase/Firebase) so households can share one kitchen
+- [ ] Barcode / receipt scan to cut capture time further
+- [ ] Reminders (email / WhatsApp / push) for items expiring tomorrow
+- [ ] Real partner onboarding and a partner-side view to confirm pickups
+- [ ] "Mark meal cooked" to deduct ingredients automatically
+- [ ] Business mode: batches, bulk expiry, tax-friendly donation receipts
