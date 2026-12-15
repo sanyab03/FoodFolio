@@ -1,0 +1,106 @@
+/* Recipe Details */
+
+
+.modal-overlay {
+  background-color: #f9f9f9;
+  color: #333;
+  line-height: 1.6;
+}
+
+.modal-content {
+  max-width: 900px;
+  margin: 0 auto;
+  background-color: white;
+  box-shadow: 0 5px 25px rgba(0, 0, 0, 0.2);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.modal-close {
+  background: none;
+  border: none;
+  font-size: 2rem;
+  color: #555;
+  cursor: pointer;
+  position: absolute;
+  top: 20px;
+  right: 30px;
+  z-index: 10;
+}
+
+.modal-header {
+  height: 360px;
+  background-size: cover;
+  background-position: center;
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  padding: 30px;
+}
+
+.modal-header h2 {
+  color: white;
+  font-size: 2.5rem;
+  font-weight: bold;
+  text-shadow: 0 2px 5px rgba(0, 0, 0, 0.7);
+  margin: 0;
+}
+
+.modal-body {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  padding: 40px;
+  gap: 60px;
+}
+
+.ingredients-column h3,
+.instructions-column h3 {
+  font-size: 1.25rem;
+  text-transform: uppercase;
+  margin-bottom: 15px;
+  font-weight: 600;
+  color: #222;
+  border-bottom: 2px solid #eee;
+  padding-bottom: 10px;
+}
+
+.ingredients-column ul {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.ingredients-column li {
+  margin-bottom: 8px;
+  font-size: 1rem;
+  color: #444;
+}
+
+.instructions-column p {
+  white-space: pre-wrap;
+  font-size: 1rem;
+  color: #444;
+}
+
+.modal-close:hover {
+  color: #000;
+}
+
+/* Responsive layout */
+@media screen and (max-width: 768px) {
+  .modal-body {
+    grid-template-columns: 1fr;
+    padding: 20px;
+  }
+
+  .modal-header {
+    height: 240px;
+    padding: 20px;
+  }
+
+  .modal-header h2 {
+    font-size: 2rem;
+  }
+}
+
+.loading-text { text-align:center; padding: 40px; }

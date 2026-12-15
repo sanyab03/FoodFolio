@@ -42,7 +42,7 @@ const Content = () => {
             <div className="hero-buttons">
 
               <Link
-                to="/signup"
+                to="/inventory"
                 className="hero-button"
               >
                 Get Started
