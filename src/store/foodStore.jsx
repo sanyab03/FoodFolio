@@ -40,8 +40,21 @@ const GUESS = [
 export function guessCategory(name) {
   const n = (name || "").toLowerCase();
   if (!n.trim()) return "";
-  for (const [cat, words] of GUESS) if (words.some((w) => n.includes(w))) return cat;
-  return "";
+  // Match word endings ("eggplant" is not "egg"). The match ending last wins
+  // ("orange juice" is a drink), then the longest ("chickpeas" over "peas").
+  let best = null;
+  for (const [cat, words] of GUESS) {
+    for (const w of words) {
+      const stem = w.endsWith("y") ? `${w.slice(0, -1)}(?:y|ies)` : `${w}(?:es|s)?`;
+      for (const m of n.matchAll(new RegExp(`${stem}\\b`, "g"))) {
+        const end = m.index + m[0].length;
+        if (!best || end > best.end || (end === best.end && m[0].length > best.length)) {
+          best = { cat, end, length: m[0].length };
+        }
+      }
+    }
+  }
+  return best ? best.cat : "";
 }
 
 /* ---------- date + unit helpers ---------- */
@@ -183,7 +196,7 @@ function resolveItem(state, id, kind, qty) {
   if (!item) return state;
   const q = Math.max(0, Math.min(Number(qty) || item.quantity, item.quantity));
   if (q === 0) return state;
-  const ev = makeEvent(item, kind, q);
+  const ev = makeEvent(item, kind, q, undefined, item.demo);
   const remaining = Math.round((item.quantity - q) * 1000) / 1000;
   const items =
     remaining <= 0
@@ -265,7 +278,17 @@ function reducer(state, a) {
       return { ...state, items: [...d.items, ...state.items], events: [...d.events, ...state.events] };
     }
     case "CLEAR_DEMO":
-      return { ...state, items: state.items.filter((i) => !i.demo), events: state.events.filter((e) => !e.demo) };
+    {
+      const demoIds = new Set(state.items.filter((i) => i.demo).map((i) => i.id));
+      return {
+        ...state,
+        items: state.items.filter((i) => !i.demo),
+        events: state.events.filter((e) => !e.demo),
+        donations: state.donations
+          .map((d) => ({ ...d, items: d.items.filter((i) => !demoIds.has(i.id)) }))
+          .filter((d) => d.items.length > 0),
+      };
+    }
     case "RESET":
       return empty;
     default:

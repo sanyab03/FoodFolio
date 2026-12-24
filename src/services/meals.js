@@ -18,9 +18,11 @@ export function singular(w) {
 export const isStaple = (ing) => STAPLES.includes(norm(ing));
 
 export function ingredientMatches(ingredient, itemName) {
-  const a = singular(ingredient), b = singular(itemName);
+  const words = (s) => norm(s).split(" ").map(singular).join(" ");
+  const a = words(ingredient), b = words(itemName);
   if (a.length < 3 || b.length < 3) return false;
-  return a.includes(b) || b.includes(a);
+  // whole words only, so "peas" doesn't count as "peanut butter"
+  return ` ${a} `.includes(` ${b} `) || ` ${b} `.includes(` ${a} `);
 }
 
 function normalize(m) {
@@ -43,7 +45,7 @@ export async function getMeal(id) {
 /** Search by ingredient name ("tomatoes" -> tomato). Returns light meal stubs. */
 export async function searchByIngredient(name) {
   const base = singular(name);
-  const variants = [...new Set([base.replace(/ /g, "_"), base.split(" ")[0]])].filter(Boolean);
+  const variants = [...new Set([base.replace(/ /g, "_"), base.split(" ").pop(), base.split(" ")[0]])].filter(Boolean);
   for (const v of variants) {
     const { data } = await axios.get(`${BASE}/filter.php?i=${encodeURIComponent(v)}`);
     if (data.meals) return data.meals.map((m) => ({ id: m.idMeal, name: m.strMeal, thumb: m.strMealThumb }));

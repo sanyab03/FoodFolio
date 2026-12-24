@@ -8,7 +8,7 @@ const SLOTS = ["lunch", "dinner"];
 const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 export default function MealPlanner() {
-  const { items, plan, actions } = useFood();
+  const { items, plan, shopping, actions } = useFood();
   const location = useLocation();
 
   const pantry = useMemo(() => items.filter((i) => i.status === "active" && daysLeft(i.expires) >= 0), [items]);
@@ -33,7 +33,7 @@ export default function MealPlanner() {
 
   useEffect(() => {
     const term = query.trim() || selected;
-    if (!term) { setMeals([]); return; }
+    if (!term) { setMeals([]); setLoading(false); setError(""); return; }
     let cancelled = false;
     setLoading(true); setError("");
     (async () => {
@@ -75,8 +75,10 @@ export default function MealPlanner() {
     plannedMeals.forEach((m) => coverage(m, pantry).missing.forEach((x) => {
       if (!seen.has(x.name.toLowerCase())) { seen.add(x.name.toLowerCase()); entries.push({ name: x.name, source: "planner", note: x.measure }); }
     }));
-    actions.addToShopping(entries);
-    setAdded(entries.length);
+    const listed = new Set(shopping.map((s) => s.name.toLowerCase()));
+    const fresh = entries.filter((e) => !listed.has(e.name.toLowerCase()));
+    actions.addToShopping(fresh);
+    setAdded({ count: fresh.length, missing: entries.length });
   };
 
   return (
@@ -115,7 +117,7 @@ export default function MealPlanner() {
       <div className="ff-row" style={{ margin: "14px 0 24px", justifyContent: "space-between" }}>
         <span className="ff-meta">{plannedMeals.length} meal{plannedMeals.length === 1 ? "" : "s"} planned this week</span>
         <div className="ff-row">
-          {added !== null && <span className="ff-meta">{added === 0 ? "You already have everything." : `${added} item${added === 1 ? "" : "s"} added.`} <Link className="ff-link" to="/shopping">View list</Link></span>}
+          {added !== null && <span className="ff-meta">{added.missing === 0 ? "You already have everything." : added.count === 0 ? "Everything missing is already on your list." : `${added.count} item${added.count === 1 ? "" : "s"} added.`} <Link className="ff-link" to="/shopping">View list</Link></span>}
           <button className="ff-btn" disabled={plannedMeals.length === 0} onClick={addAll}>Add missing ingredients to shopping list</button>
         </div>
       </div>
