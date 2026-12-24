@@ -44,9 +44,9 @@ function ItemCard({ item, actions }) {
         </div>
       ) : (
         <div className="ff-actions">
-          <button className="ff-btn sm" onClick={() => setMode("used")}>Used</button>
-          <button className="ff-btn sm ghost" onClick={() => setMode("wasted")}>Wasted</button>
-          {days !== null && days >= 0 && (
+          <button className="ff-btn sm" onClick={() => { setQty(String(item.quantity)); setMode("used"); }}>Used</button>
+          <button className="ff-btn sm ghost" onClick={() => { setQty(String(item.quantity)); setMode("wasted"); }}>Wasted</button>
+          {days !== null && days >= 1 && (
             <button className="ff-btn sm ghost" onClick={() => navigate("/donation", { state: { itemId: item.id } })}>Donate</button>
           )}
           <button className="ff-btn sm ghost" onClick={() => navigate("/meal-planner", { state: { ingredient: item.name } })}>Recipes</button>
@@ -94,8 +94,8 @@ export default function InventoryWithRecipes() {
   const onName = (v) => {
     setForm((f) => {
       const guess = guessCategory(v);
-      const category = f.category && f.categoryManual ? f.category : guess || f.category;
-      return { ...f, name: v, category, expires: expiryTouched ? f.expires : category ? addDaysKey(SHELF_DAYS[category]) : f.expires };
+      const category = f.category && f.categoryManual ? f.category : guess;
+      return { ...f, name: v, category, expires: expiryTouched ? f.expires : category ? addDaysKey(SHELF_DAYS[category]) : "" };
     });
   };
   const onCategory = (v) =>

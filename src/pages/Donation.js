@@ -34,7 +34,7 @@ export default function Donation() {
 
   const chosen = available.filter((i) => picked.has(i.id) && eligibility(i).ok);
   const chosenValue = chosen.reduce((t, i) => t + i.cost, 0);
-  const canSubmit = partner && chosen.length > 0 && contact.name.trim() && contact.phone.trim().length >= 8 && contact.address.trim();
+  const canSubmit = partner && date && chosen.length > 0 && contact.name.trim() && contact.phone.trim().length >= 8 && contact.address.trim();
 
   const toggle = (id) => setPicked((s) => { const n = new Set(s); n.has(id) ? n.delete(id) : n.add(id); return n; });
 

@@ -1,13 +1,13 @@
 import React, { useMemo } from "react";
 import { Link } from "react-router-dom";
 import "../../styles/ff.css";
-import { useFood, computeImpact, rupees } from "../../store/foodStore";
+import { useFood, computeImpact, rupees, dateKey } from "../../store/foodStore";
 
 const pct = (n) => (n === null || n === undefined ? "–" : `${Math.round(n * 100)}%`);
 
 function downloadCsv(events) {
   const rows = [["date", "outcome", "item", "category", "qty", "unit", "value_inr", "kg"]];
-  events.forEach((e) => rows.push([e.at.slice(0, 10), e.kind, e.name, e.category, e.qty, e.unit, e.value, e.kg]));
+  events.forEach((e) => rows.push([dateKey(new Date(e.at)), e.kind, e.name, e.category, e.qty, e.unit, e.value, e.kg]));
   const csv = rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n");
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
@@ -39,7 +39,9 @@ export default function Impact() {
 
   const insights = [];
   if (top) insights.push(`Most of your waste is ${top.category} (${rupees(top.value)}). Buy smaller quantities of it, or plan a meal around it earlier in the week.`);
-  if (delta !== null) insights.push(delta <= 0
+  if (delta !== null) insights.push(Math.round(delta * 100) === 0
+    ? "Your waste rate is level with last week."
+    : delta < 0
     ? `Your waste rate dropped ${Math.round(-delta * 100)} points vs last week. Keep it up.`
     : `Your waste rate rose ${Math.round(delta * 100)} points vs last week.`);
   if (m.kgDonated > 0) insights.push(`You've redirected ${m.kgDonated.toFixed(1)} kg of food to people who needed it (≈ ${Math.round(m.kgDonated / 0.4)} meals).`);
